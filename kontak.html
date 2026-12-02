@@ -8,6 +8,7 @@
     <script src="JS/form.js" defer></script>
     <script src="JS/newsletter.js" defer></script>
     <script src="JS/app.js" defer></script>
+    <script src="JS/navbar.js" defer></script>
   </head>
 
   <body>
@@ -15,7 +16,19 @@
 
     <header class="site-header">
       <nav class="nav" aria-label="Navigasi utama">
-        <ul>
+        <div class="nav-bar">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/images/logo.svg" width="40" height="40" alt="" />
+            <span class="brand-name">Warkop Mas Hamzah</span>
+          </a>
+
+          <!-- Tombol hamburger: hanya tampil di layar kecil (diatur CSS + JS/navbar.js) -->
+          <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu-utama">
+            <span class="nav-toggle-bar" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <ul id="menu-utama" class="nav-menu">
           <li><a href="index.html">Beranda</a></li>
           <li><a href="tentang.html">Tentang Kami</a></li>
           <li><a href="produk.html">Produk</a></li>
