@@ -1,0 +1,38 @@
+[
+  {
+    "id": "kopi-susu-vanila",
+    "name": "Kopi Susu Vanila",
+    "category": "Minuman",
+    "price": 21000,
+    "stock": 8,
+    "featured": true,
+    "active": true,
+    "label": "Terlaris",
+    "description": "Kopi susu dengan rasa vanila yang lembut.",
+    "image": "assets/images/kopsuvanila.jpg"
+  },
+  {
+    "id": "americano",
+    "name": "Americano",
+    "category": "Minuman",
+    "price": 22000,
+    "stock": 4,
+    "featured": false,
+    "active": true,
+    "label": "Segar",
+    "description": "Kopi hitam dengan rasa yang kuat dan sederhana.",
+    "image": "assets/images/americano.jpg"
+  },
+  {
+    "id": "mie-goreng-aceh-telur-ceplok",
+    "name": "Mie Goreng Aceh Telur Ceplok",
+    "category": "Makanan",
+    "price": 20000,
+    "stock": 0,
+    "featured": false,
+    "active": true,
+    "label": "Hemat",
+    "description": "Mie goreng dengan bumbu khas Aceh dan telur ceplok.",
+    "image": "assets/images/miegorengaceh.jpg"
+  }
+]

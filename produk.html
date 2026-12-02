@@ -7,6 +7,10 @@
     <link rel="stylesheet" href="CSS/style.css" />
     <script src="JS/script.js" defer></script>
     <script src="JS/app.js" defer></script>
+    <script src="JS/navbar.js" defer></script>
+    <!-- P13: ES Module. Mengambil data/products.json dengan Fetch API lalu memakai function render P11 di app.js.
+         Diletakkan SETELAH app.js agar window.KatalogP11 sudah tersedia. Dipanggil satu kali saja. -->
+    <script type="module" src="JS/catalog-api.js"></script>
   </head>
 
   <body>
@@ -14,7 +18,19 @@
 
     <header class="site-header">
       <nav class="nav" aria-label="Navigasi utama">
-        <ul>
+        <div class="nav-bar">
+          <a class="brand" href="index.html">
+            <img class="brand-logo" src="assets/images/logo.svg" width="40" height="40" alt="" />
+            <span class="brand-name">Warkop Mas Hamzah</span>
+          </a>
+
+          <!-- Tombol hamburger: hanya tampil di layar kecil (diatur CSS + JS/navbar.js) -->
+          <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="menu-utama">
+            <span class="nav-toggle-bar" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <ul id="menu-utama" class="nav-menu">
           <li><a href="index.html">Beranda</a></li>
           <li><a href="tentang.html">Tentang Kami</a></li>
           <li><a href="produk.html" aria-current="page">Produk</a></li>
@@ -48,8 +64,8 @@
         </div>
       </section>
 
-      <!-- P09: Produk Pilihan dirender oleh JS/app.js dari array daftarProduk.
-           Kartu produk TIDAK ditulis manual di HTML agar tidak tampil dua kali. -->
+      <!-- P13: Produk Pilihan dirender dari data/products.json (fetch di JS/catalog-api.js,
+           render kartu oleh JS/app.js). Kartu produk TIDAK ditulis manual di HTML agar tidak tampil dua kali. -->
       <section aria-labelledby="produk-pilihan-title">
         <h2 id="produk-pilihan-title">Produk Pilihan</h2>
 
@@ -78,7 +94,7 @@
         </p>
 
         <!-- P11: tombol filter kategori. Kategori dibaca JS dari atribut data-filter
-             (nilainya harus sama persis dengan properti "kategori" di daftarProduk).
+             (nilainya harus sama persis dengan field "category" di data/products.json).
              Tombol "Camilan" sengaja belum punya produk, dipakai untuk menguji empty state. -->
         <div class="filter-bar" role="group" aria-label="Filter kategori produk">
           <button type="button" class="filter-button is-active" data-filter="Semua" aria-pressed="true">Semua</button>
@@ -87,16 +103,18 @@
           <button type="button" class="filter-button" data-filter="Camilan" aria-pressed="false">Camilan</button>
         </div>
 
-        <!-- P11: #produk-status = status jumlah produk yang sedang tampil, diisi JS lewat textContent -->
-        <p id="produk-status" class="js-product-summary" aria-live="polite">Memuat produk...</p>
+        <!-- P11/P13: #catalog-status = elemen status (aria-live) untuk loading, success, empty, error,
+             dan jumlah produk yang tampil. Diisi JS lewat textContent. -->
+        <p id="catalog-status" class="catalog-status js-product-summary loading" aria-live="polite">Memuat data produk...</p>
 
-        <!-- P09/P11: #produk-grid = container kartu produk, diisi oleh JavaScript (renderKatalog di JS/app.js) -->
+        <!-- P09/P11/P13: #produk-grid = container kartu produk dan kotak state, diisi oleh JavaScript
+             (catalog-api.js mengambil data; renderKatalog di JS/app.js membuat kartu) -->
         <div class="product-grid" id="produk-grid">
           <noscript>Aktifkan JavaScript untuk melihat katalog produk.</noscript>
         </div>
       </section>
 
-      <!-- P09-02: Diisi oleh renderProduk() di JS/app.js dari array produkUmkm. -->
+      <!-- P09-02/P13: Diisi oleh renderProduk() di JS/app.js dari data hasil fetch (data/products.json). -->
       <section aria-labelledby="produk-dinamis-title">
         <h2 id="produk-dinamis-title">Menu Hari Ini</h2>
 

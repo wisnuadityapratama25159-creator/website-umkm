@@ -628,6 +628,59 @@ audio {
 }
 
 /* ==========================================================================
+   P13: Gambar produk dan state katalog (loading, empty, error) dari Fetch API.
+   Hanya menambah aturan baru; memakai variabel :root yang sudah ada.
+   ========================================================================== */
+
+.product-card .product-image {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: var(--space-2);
+  object-fit: cover;
+}
+
+/* .catalog-state juga memakai kelas .empty-state (P11), jadi gaya dasarnya sama. */
+.catalog-state p {
+  margin: 0;
+}
+
+.catalog-state p + p,
+.catalog-state p + button {
+  margin-top: var(--space-2);
+}
+
+.catalog-state--error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #b91c1c;
+}
+
+/* Status katalog (#catalog-status). Kelas state ditambah oleh setStatus() di JS/catalog-api.js. */
+.catalog-status.success {
+  color: #166534;
+}
+
+.catalog-status.error {
+  color: #b91c1c;
+}
+
+.catalog-state-detail {
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+button:disabled:hover {
+  color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+/* ==========================================================================
    P07-02: Media query mobile-first, diletakkan di akhir stylesheet.
    Semua aturan di atas adalah baseline layar kecil (satu kolom); breakpoint hanya MENAMBAH
    layout saat ruang cukup. Satuan rem mengikuti ukuran huruf bawaan browser pengguna.
@@ -755,5 +808,138 @@ fieldset input:focus-visible {
 @media (min-width: 42rem) {
   .form-actions {
     flex-direction: row;
+  }
+}
+
+/* ==========================================================================
+   NAVBAR: logo + hamburger menu (mobile).
+   Hanya menambah aturan baru di akhir file; aturan lama tidak diubah.
+   Tanpa JavaScript, menu tetap tampil penuh (class .nav-js ditambah JS/navbar.js).
+   ========================================================================== */
+
+.nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.nav .brand {
+  gap: var(--space-3);
+  padding-inline: 0;
+  color: var(--color-primary-strong);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.nav .brand:hover {
+  color: var(--color-primary);
+}
+
+.brand-logo {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+
+/* Tombol hamburger: tersembunyi secara bawaan, hanya muncul bila JS aktif di layar kecil. */
+.nav .nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--target-size);
+  padding: 0;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 2px solid var(--color-primary);
+}
+
+.nav .nav-toggle:hover {
+  color: var(--color-primary-strong);
+  background: var(--color-highlight);
+}
+
+/* Tiga garis: satu span + ::before dan ::after. Berubah menjadi X saat menu terbuka. */
+.nav-toggle-bar,
+.nav-toggle-bar::before,
+.nav-toggle-bar::after {
+  display: block;
+  width: 1.25rem;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-toggle-bar {
+  position: relative;
+}
+
+.nav-toggle-bar::before,
+.nav-toggle-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+}
+
+.nav-toggle-bar::before {
+  top: -0.4rem;
+}
+
+.nav-toggle-bar::after {
+  top: 0.4rem;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar {
+  background: transparent;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar::before {
+  transform: translateY(0.4rem) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar::after {
+  transform: translateY(-0.4rem) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle-bar,
+  .nav-toggle-bar::before,
+  .nav-toggle-bar::after {
+    transition: none;
+  }
+}
+
+/* < 48rem (768px): menu berubah menjadi dropdown yang dibuka dengan hamburger. */
+@media (max-width: 47.99rem) {
+  .nav.nav-js .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav.nav-js .nav-menu {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .nav.nav-js .nav-menu.is-open {
+    display: flex;
+  }
+
+  .nav.nav-js .nav-menu a {
+    display: flex;
+    width: 100%;
+  }
+}
+
+/* >= 60rem (960px): logo di kiri, menu di kanan (nav sudah row dari aturan P07-02). */
+@media (min-width: 60rem) {
+  .nav-bar {
+    width: auto;
   }
 }

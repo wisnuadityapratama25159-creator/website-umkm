@@ -1,12 +1,12 @@
 "use strict";
 
-console.log("P11 JavaScript aktif");
+console.log("P11 JavaScript aktif (data produk dimuat oleh JS/catalog-api.js - P13)");
 
 // =====================================================================
 // P10: FUNCTION, LOOP, ARRAY METHODS, DAN DEBUGGING
 // P11: DOM, EVENTS, DAN RENDERING (filter kategori katalog, lihat bagian bertanda "P11").
 // Pengembangan dari P09. Data produk TIDAK diubah. Pada P11, id katalog diseragamkan dengan
-// worksheet (#katalog-produk -> #produk-grid, #katalog-status -> #produk-status).
+// worksheet (#katalog-produk -> #produk-grid, #katalog-status -> #produk-status; P13: #produk-status menjadi #catalog-status).
 //
 // Susunan file:
 //   1. Data & konstanta   (GLOBAL, dibuat sekali, dipakai banyak function)
@@ -29,47 +29,11 @@ console.log("P11 JavaScript aktif");
 // BUKAN stok asli Warkop Mas Hamzah.
 // ---------------------------------------------------------------------
 
-// Sumber data untuk bagian "Produk Pilihan" (katalog + ringkasan)
-const daftarProduk = [
-  {
-    nama: "Kopi Susu Vanila",
-    harga: 21000,
-    stok: 8, // dummy
-    kategori: "Minuman",
-    deskripsi: "Kopi susu dengan rasa vanila yang lembut.",
-    label: "Terlaris",
-    aktif: true,
-    unggulan: true,
-  },
-  {
-    nama: "Americano",
-    harga: 22000,
-    stok: 4, // dummy
-    kategori: "Minuman",
-    deskripsi: "Kopi hitam dengan rasa yang kuat dan sederhana.",
-    label: "Segar",
-    aktif: true,
-    unggulan: false,
-  },
-  {
-    nama: "Mie Goreng Aceh Telur Ceplok",
-    harga: 20000,
-    stok: 0, // dummy
-    kategori: "Makanan",
-    deskripsi: "Mie goreng dengan bumbu khas Aceh dan telur ceplok.",
-    label: "Hemat",
-    aktif: true,
-    unggulan: false,
-  },
-];
-
-// Sumber data untuk bagian "Menu Hari Ini" (P09-02).
-// P10: ditambah properti "unggulan" supaya find() bisa dipakai pada data ini juga.
-const produkUmkm = [
-  { nama: "Kopi Susu Vanila", kategori: "minuman", harga: 21000, stok: 8, unggulan: true }, // Tersedia
-  { nama: "Americano", kategori: "minuman", harga: 22000, stok: 4, unggulan: false }, // Stok terbatas
-  { nama: "Mie Goreng Aceh Telur Ceplok", kategori: "makanan", harga: 20000, stok: 0, unggulan: false }, // Habis
-];
+// P13: array daftarProduk dan produkUmkm SUDAH DIPINDAHKAN ke data/products.json.
+// Data kini diambil oleh JS/catalog-api.js (fetch -> response.json()), lalu diteruskan
+// ke function render di bawah lewat parameter "daftar". Tidak ada lagi data produk hardcode di file ini.
+// Nama properti di sini (nama, harga, stok, kategori, unggulan, aktif) tetap sama dengan P09-P11;
+// catalog-api.js yang menerjemahkan key JSON (name, price, stock, ...) ke nama tersebut.
 
 // Batas stok terbatas (stok 1 sampai dengan 5 = "Stok terbatas"). Satu-satunya tempat
 // angka 5 ditulis, supaya kalau batas berubah cukup ubah di sini.
@@ -136,7 +100,7 @@ function kelasBadgeStok(status) {
 // PROSES: switch
 // OUTPUT: string label kategori
 function labelKategori(kategori) {
-  switch (kategori) {
+  switch (String(kategori).toLowerCase()) { // P13: JSON memakai "Minuman"/"Makanan" (huruf besar di awal)
     case "minuman":
       return "Minuman";
     case "makanan":
@@ -241,12 +205,12 @@ function buatElemen(tag, teks, kelas) {
   return elemen;
 }
 
-// INPUT : produk (object dari daftarProduk)
+// INPUT : produk (object produk yang berasal dari data/products.json)
 // PROSES: P11 -- kartu dibuat dengan createElement + textContent + classList + append
 //         (sebelumnya P10 memakai string HTML dan innerHTML). Function ini HANYA membuat
 //         elemen; memasukkannya ke halaman dilakukan renderKatalog().
 //         Tombol "Sembunyikan" memakai remove(): kartu hilang dari tampilan saja,
-//         datanya di array daftarProduk TIDAK dihapus.
+//         datanya di array hasil fetch TIDAK dihapus.
 // OUTPUT: elemen <article class="product-card"> yang siap di-append ke container
 function buatElemenProduk(produk) {
   const status = statusStok(produk.stok);
@@ -270,7 +234,7 @@ function buatElemenProduk(produk) {
     const wadah = kartu.parentElement;
     kartu.remove(); // hanya menghapus elemen dari DOM, bukan data produk
 
-    const statusProduk = document.querySelector("#produk-status");
+    const statusProduk = document.querySelector("#catalog-status");
     if (statusProduk !== null) {
       statusProduk.textContent =
         wadah !== null && wadah.children.length === 0
@@ -282,6 +246,18 @@ function buatElemenProduk(produk) {
   const aksi = document.createElement("div");
   aksi.classList.add("card-actions");
   aksi.append(tombolTanya, tautanHarga, tombolSembunyikan);
+
+  // P13: gambar opsional dari field "image" di JSON (lazy loading; width/height mencegah layout melompat)
+  if (produk.gambar) {
+    const gambar = document.createElement("img");
+    gambar.className = "product-image";
+    gambar.src = produk.gambar;
+    gambar.alt = `Foto ${produk.nama}`;
+    gambar.width = 1376;
+    gambar.height = 768;
+    gambar.loading = "lazy";
+    kartu.append(gambar);
+  }
 
   kartu.append(
     buatElemen("span", `${label}${badgeUnggulan}`, "product-badge"),
@@ -303,7 +279,18 @@ function buatEmptyState(kategori) {
   return buatElemen("p", `Belum ada produk pada kategori ${kategori}.`, "empty-state");
 }
 
-// INPUT : item (object dari produkUmkm)
+// P13: data sekarang datang dari file eksternal, jadi teks yang masuk ke innerHTML di-escape dulu.
+// INPUT : teks (apa saja) | OUTPUT: string aman untuk disisipkan ke HTML
+function escapeHtml(teks) {
+  return String(teks)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+// INPUT : item (object produk "Menu Hari Ini", sudah dinormalisasi oleh catalog-api.js)
 // OUTPUT: string HTML satu kartu "Menu Hari Ini"
 function buatKartuMenu(item) {
   const status = statusStok(item.stok);
@@ -311,7 +298,7 @@ function buatKartuMenu(item) {
   return `
     <article class="product-card js-product-card">
       <span class="product-badge">${labelKategori(item.kategori)}</span>
-      <h3>${item.nama}</h3>
+      <h3>${escapeHtml(item.nama)}</h3>
       <p class="price">${formatRupiah(item.harga)}</p>
       <p><span class="${kelasBadgeStok(status)}">${status.teks}</span> (stok: ${item.stok})</p>
       <div class="card-actions">
@@ -336,7 +323,7 @@ function buatKartuMenu(item) {
 function ambilTargetKatalog() {
   return {
     produkGrid: document.querySelector("#produk-grid"),
-    produkStatus: document.querySelector("#produk-status"),
+    produkStatus: document.querySelector("#catalog-status"),
     tombolFilter: document.querySelectorAll("[data-filter]"),
   };
 }
@@ -344,7 +331,7 @@ function ambilTargetKatalog() {
 // INPUT : daftar (array of object produk), kategoriAktif (string, bawaan "Semua")
 // PROSES: P11 -- guard target -> filter() produk aktif -> filter() kategori -> replaceChildren()
 //         kosongkan container -> append kartu (atau empty state) -> textContent update status
-// OUTPUT: tidak ada (void); hasilnya tampil di #produk-grid dan #produk-status
+// OUTPUT: tidak ada (void); hasilnya tampil di #produk-grid dan #catalog-status
 function renderKatalog(daftar, kategoriAktif = "Semua") {
   const { produkGrid, produkStatus } = ambilTargetKatalog();
 
@@ -480,12 +467,13 @@ function renderProduk(daftar) {
 // Setiap console.log diberi tujuan (apa yang diperiksa) agar bisa dibaca di Console.
 // ---------------------------------------------------------------------
 
-function tampilkanDebug() {
-  const ringkasan = hitungRingkasan(daftarProduk);
-  const unggulan = cariProdukUnggulan(daftarProduk);
+// P13: data datang dari parameter (hasil fetch), bukan dari array global.
+function tampilkanDebug(daftar) {
+  const ringkasan = hitungRingkasan(daftar);
+  const unggulan = cariProdukUnggulan(daftar);
 
   // Tujuan: memastikan data terbaca dan jumlahnya benar.
-  console.log("[DEBUG] Jumlah produk:", daftarProduk.length);
+  console.log("[DEBUG] Jumlah produk:", daftar.length);
   // Tujuan: memeriksa angka ringkasan sebelum dibandingkan dengan tampilan halaman.
   console.log("[DEBUG] Ringkasan:", ringkasan);
   // Tujuan: memastikan find() mengembalikan produk (atau null) dan bukan error.
@@ -494,15 +482,14 @@ function tampilkanDebug() {
   // P11 -- Tujuan: memastikan target DOM katalog ditemukan (bukan null) dan jumlah tombol filter benar.
   const target = ambilTargetKatalog();
   console.log("[DEBUG] #produk-grid ditemukan:", target.produkGrid !== null);
-  console.log("[DEBUG] #produk-status ditemukan:", target.produkStatus !== null);
+  console.log("[DEBUG] #catalog-status ditemukan:", target.produkStatus !== null);
   console.log("[DEBUG] Jumlah tombol [data-filter]:", target.tombolFilter.length);
 
   // Tujuan: melihat isi semua object dalam bentuk tabel (cocok untuk array of object).
-  console.table(daftarProduk);
-  console.table(produkUmkm);
+  console.table(daftar);
 
   // Tujuan: memeriksa status stok setiap produk, satu per satu, memakai forEach().
-  daftarProduk.forEach((produk, nomor) => {
+  daftar.forEach((produk, nomor) => {
     const status = statusStok(produk.stok);
     console.log(`[DEBUG] ${nomor + 1}. ${produk.nama} | stok ${produk.stok} -> ${status.teks}`);
   });
@@ -510,7 +497,15 @@ function tampilkanDebug() {
 
 // Uji cepat: membandingkan hasil function dengan hasil yang diharapkan.
 // Kolom "lulus" bernilai false jika ada function yang hasilnya tidak sesuai.
+// P13: data uji filter memakai contoh kecil (bukan data produk asli) agar hasilnya tetap
+// bisa dibandingkan walaupun isi data/products.json berubah.
 function jalankanUjiCepat() {
+  const contohUji = [
+    { nama: "A", kategori: "Minuman", aktif: true },
+    { nama: "B", kategori: "Minuman", aktif: true },
+    { nama: "C", kategori: "Makanan", aktif: true },
+  ];
+
   const kasus = [
     { uji: "statusStok(0)", hasil: statusStok(0).teks, harapan: "Habis" },
     { uji: "statusStok(4)", hasil: statusStok(4).teks, harapan: "Stok terbatas" },
@@ -523,11 +518,11 @@ function jalankanUjiCepat() {
     { uji: "cariProdukUnggulan([])", hasil: String(cariProdukUnggulan([])), harapan: "null" },
     { uji: "buatTeksUnggulan(null)", hasil: buatTeksUnggulan(null), harapan: "Belum ada produk unggulan." },
     { uji: "buatTeksUnggulan(produk)", hasil: buatTeksUnggulan({ nama: "Americano" }), harapan: "Produk unggulan: Americano" },
-    // P11: filter kategori pada data asli daftarProduk
-    { uji: 'filterProdukByKategori(Semua)', hasil: String(filterProdukByKategori(daftarProduk, "Semua").length), harapan: "3" },
-    { uji: 'filterProdukByKategori(Minuman)', hasil: String(filterProdukByKategori(daftarProduk, "Minuman").length), harapan: "2" },
-    { uji: 'filterProdukByKategori(Makanan)', hasil: String(filterProdukByKategori(daftarProduk, "Makanan").length), harapan: "1" },
-    { uji: 'filterProdukByKategori(Camilan)', hasil: String(filterProdukByKategori(daftarProduk, "Camilan").length), harapan: "0" },
+    // P11: filter kategori pada data contoh
+    { uji: 'filterProdukByKategori(Semua)', hasil: String(filterProdukByKategori(contohUji, "Semua").length), harapan: "3" },
+    { uji: 'filterProdukByKategori(Minuman)', hasil: String(filterProdukByKategori(contohUji, "Minuman").length), harapan: "2" },
+    { uji: 'filterProdukByKategori(Makanan)', hasil: String(filterProdukByKategori(contohUji, "Makanan").length), harapan: "1" },
+    { uji: 'filterProdukByKategori(Camilan)', hasil: String(filterProdukByKategori(contohUji, "Camilan").length), harapan: "0" },
   ];
 
   const tabel = kasus.map((k) => ({
@@ -543,20 +538,20 @@ function jalankanUjiCepat() {
 
 
 // ---------------------------------------------------------------------
-// 6. MENJALANKAN PROGRAM
-// Dipanggil setelah DOM siap. Argumen (daftarProduk / produkUmkm) dikirim ke parameter "daftar".
+// 6. MENJALANKAN PROGRAM (P13)
+// Sebelumnya (P09-P12) bagian ini memanggil renderKatalog(daftarProduk) saat DOMContentLoaded.
+// Sekarang datanya baru ada SETELAH fetch selesai, jadi pemanggilnya adalah JS/catalog-api.js
+// (loadProducts -> renderProducts -> applyFilter). File klasik ini hanya "menyediakan" function
+// P09-P11 lewat satu object global bernama KatalogP11, sehingga tidak ada nama lain yang
+// bocor/bentrok di halaman lain. pasangFilterKatalog() tidak dipakai lagi: listener filter P13
+// dipasang di catalog-api.js dan memakai aturTombolAktif() milik P11.
 // ---------------------------------------------------------------------
-function jalankanProgram() {
-  renderKatalog(daftarProduk); // tampilan awal: kategori "Semua"
-  pasangFilterKatalog(daftarProduk); // P11: pasang listener tombol filter (sekali saja)
-  renderRingkasan(daftarProduk);
-  renderProduk(produkUmkm);
-
-  // Pemeriksaan Console hanya di halaman Produk agar halaman lain tetap bersih.
-  if (MODE_DEBUG && document.querySelector("#produk-grid") !== null) {
-    tampilkanDebug();
-    jalankanUjiCepat();
-  }
-}
-
-document.addEventListener("DOMContentLoaded", jalankanProgram);
+window.KatalogP11 = {
+  renderKatalog,
+  aturTombolAktif,
+  renderRingkasan,
+  renderProduk,
+  tampilkanDebug,
+  jalankanUjiCepat,
+  MODE_DEBUG,
+};
