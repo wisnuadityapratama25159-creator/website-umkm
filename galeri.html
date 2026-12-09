@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Galeri - Warkop Mas Hamzah</title>
+    <!-- P14: Bootstrap 5.3.8 dipasang SEBELUM CSS/style.css agar identitas visual proyek tetap menang -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="CSS/style.css" />
     <script src="JS/script.js" defer></script>
     <script src="JS/app.js" defer></script>
@@ -37,7 +42,7 @@
       </nav>
     </header>
 
-    <main id="konten" class="page">
+    <main id="konten" class="page container py-5">
       <h1>Galeri Warkop Mas Hamzah</h1>
 
       <section aria-labelledby="media-title">
@@ -101,5 +106,11 @@
     <footer class="site-footer">
       <p>&copy; 2026 Warkop Mas Hamzah. Data pada halaman ini bersifat dummy.</p>
     </footer>
+    <!-- P14: bundle Bootstrap (sudah termasuk Popper) untuk komponen data-bs-*.
+         Dipasang sebelum </body>, sesudah script proyek di <head>. -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      defer
+    ></script>
   </body>
 </html>

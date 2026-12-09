@@ -84,6 +84,15 @@ function createStateBox(jenis, teks, detail) {
   return kotak;
 }
 
+// P14: #produk-grid kini .row (Bootstrap). Elemen yang langsung berada di dalam .row harus berupa kolom,
+// jadi kotak state (loading, empty, error) dibungkus <div class="col-12">.
+function bungkusKolom(elemen) {
+  const kolom = document.createElement("div");
+  kolom.className = "col-12";
+  kolom.append(elemen);
+  return kolom;
+}
+
 function setFilterEnabled(aktif) {
   tombolFilter.forEach((tombol) => {
     tombol.disabled = !aktif;
@@ -104,7 +113,7 @@ function renderProducts(items) {
   produkGrid.removeAttribute("aria-busy");
 
   if (items.length === 0) {
-    produkGrid.replaceChildren(createStateBox("empty", PESAN_KOSONG));
+    produkGrid.replaceChildren(bungkusKolom(createStateBox("empty", PESAN_KOSONG)));
     return;
   }
 
@@ -144,7 +153,7 @@ function resetFilterAktif() {
 // A. LOADING (dipanggil SEBELUM await fetch)
 function showLoading() {
   produkGrid.setAttribute("aria-busy", "true");
-  produkGrid.replaceChildren(createStateBox("loading", PESAN_LOADING));
+  produkGrid.replaceChildren(bungkusKolom(createStateBox("loading", PESAN_LOADING)));
   setStatus("loading", PESAN_LOADING);
   setFilterEnabled(false);
   if (produkRingkasan) {
@@ -183,7 +192,7 @@ function showError(error) {
   tombolUlang.addEventListener("click", loadProducts);
   kotak.append(tombolUlang);
 
-  produkGrid.replaceChildren(kotak);
+  produkGrid.replaceChildren(bungkusKolom(kotak));
   setStatus("error", PESAN_ERROR); // error HARUS terlihat di UI, bukan hanya console.error
   setFilterEnabled(false);
 

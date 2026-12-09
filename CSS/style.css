@@ -943,3 +943,206 @@ fieldset input:focus-visible {
     width: auto;
   }
 }
+
+/* ==========================================================================
+   P14: Penyesuaian Bootstrap 5.3.8.
+   Bootstrap dimuat SEBELUM file ini. Bootstrap Reboot mengubah beberapa gaya dasar
+   (heading, paragraf, legend, caption, class .nav). Blok ini mengembalikannya agar
+   tampilan Warkop Mas Hamzah tetap sama seperti sebelum Bootstrap dipasang.
+   ========================================================================== */
+
+/* .nav juga nama class Bootstrap (flex-wrap: wrap). Navbar proyek tidak boleh membungkus. */
+.nav {
+  flex-wrap: nowrap;
+}
+
+/* Reboot: heading font-weight 500 dan ukuran responsif. Kembalikan ke tampilan awal. */
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+
+h1 {
+  margin-block: 0.67em;
+}
+
+h2 {
+  margin-block: 0.83em;
+  font-size: 1.5rem;
+}
+
+h3 {
+  margin-block: 1em;
+  font-size: 1.17rem;
+}
+
+p {
+  margin-block: 1em;
+}
+
+/* Reboot: legend menjadi float dan lebih besar. */
+legend {
+  float: none;
+  width: auto;
+  font-size: 1rem;
+}
+
+/* Reboot: caption tabel dipindah ke bawah. */
+caption {
+  caption-side: top;
+}
+
+/* ==========================================================================
+   P14-02: Integrasi komponen Bootstrap (container, row/col, card, badge, button, accordion).
+   Dimuat SETELAH Bootstrap, jadi variabel --bs-* di bawah menyesuaikan komponen
+   ke warna brand Warkop Mas Hamzah. Class lama (.page, .product-card, .product-badge,
+   .card-actions, .price) tetap dipakai dan tidak dihapus.
+   ========================================================================== */
+
+/* --- Layout: <main class="page container py-5"> ---
+   .page tetap mengatur lebar (min(100% - 2rem, 60rem)); padding horizontal bawaan .container
+   dinolkan agar tepi konten sejajar dengan navbar dan footer seperti sebelum Bootstrap. */
+.page.container {
+  padding-inline: 0;
+}
+
+/* .row memakai margin negatif (-gutter/2) dan kolomnya padding gutter/2, jadi tepi kartu tetap rata
+   dengan tepi halaman. Elemen yang langsung berada di dalam .row harus berupa kolom (.col-*). */
+.js-product-grid.row {
+  /* aturan P09 .js-product-grid (margin-block) menimpa margin negatif .row; hitung ulang agar
+     jarak atas tetap 1rem seperti sebelumnya */
+  margin-top: calc(var(--space-3) - var(--bs-gutter-y));
+}
+
+.row .empty-state {
+  margin-block: 0;
+}
+
+/* --- Card: .card Bootstrap dipakai bersama .product-card (identitas brand) ---
+   Padding diberikan oleh .card-body, jadi padding bawaan .product-card dinolkan. */
+.product-card {
+  border-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.product-card.card {
+  margin-block: 0;
+  padding: 0;
+  /* .shadow-sm bersifat !important; variabelnya diganti agar bayangan tetap bayangan cokelat brand */
+  --bs-box-shadow-sm: var(--shadow-card);
+}
+
+.product-card .card-body > * {
+  margin-block: 0;
+}
+
+.product-card .card-body > .product-image {
+  margin-bottom: 0;
+}
+
+.product-card .card-actions {
+  padding-top: var(--space-1);
+}
+
+.card-actions .btn {
+  gap: 0.4rem;
+}
+
+/* --- Badge: .badge text-bg-warning; warna dasar dikembalikan ke highlight brand (#fef3c7) --- */
+.product-badge {
+  --bs-warning-rgb: 254, 243, 199;
+  line-height: 1.6;
+}
+
+/* --- Button: .btn-primary dan .btn-outline-secondary memakai warna brand --- */
+.btn {
+  --bs-btn-font-weight: 700;
+  --bs-btn-border-radius: var(--radius-sm);
+}
+
+.btn-primary {
+  --bs-btn-color: var(--color-surface);
+  --bs-btn-bg: var(--color-primary);
+  --bs-btn-border-color: var(--color-primary);
+  --bs-btn-hover-color: var(--color-surface);
+  --bs-btn-hover-bg: var(--color-primary-strong);
+  --bs-btn-hover-border-color: var(--color-primary-strong);
+  --bs-btn-focus-shadow-rgb: 111, 59, 31;
+  --bs-btn-active-color: var(--color-surface);
+  --bs-btn-active-bg: var(--color-primary-strong);
+  --bs-btn-active-border-color: var(--color-primary-strong);
+  --bs-btn-disabled-color: var(--color-surface);
+  --bs-btn-disabled-bg: var(--color-primary);
+  --bs-btn-disabled-border-color: var(--color-primary);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--color-muted);
+  --bs-btn-border-color: var(--color-muted);
+  --bs-btn-hover-color: var(--color-surface);
+  --bs-btn-hover-bg: var(--color-muted);
+  --bs-btn-hover-border-color: var(--color-muted);
+  --bs-btn-focus-shadow-rgb: 107, 91, 82;
+  --bs-btn-active-color: var(--color-surface);
+  --bs-btn-active-bg: var(--color-muted);
+  --bs-btn-active-border-color: var(--color-muted);
+  --bs-btn-disabled-color: var(--color-muted);
+  --bs-btn-disabled-border-color: var(--color-muted);
+}
+
+/* Bootstrap menghapus outline pada .btn:focus-visible (diganti bayangan tipis).
+   Focus ring proyek (P05-P12) dikembalikan agar fokus keyboard tetap jelas. */
+.btn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* --- Accordion (FAQ) --- */
+.accordion {
+  --bs-accordion-color: var(--color-text);
+  --bs-accordion-bg: var(--color-surface);
+  --bs-accordion-border-color: var(--color-border);
+  --bs-accordion-border-radius: var(--radius-md);
+  --bs-accordion-inner-border-radius: calc(var(--radius-md) - 1px);
+  --bs-accordion-btn-color: var(--color-text);
+  --bs-accordion-btn-bg: var(--color-surface);
+  --bs-accordion-active-color: var(--color-primary-strong);
+  --bs-accordion-active-bg: var(--color-highlight);
+  --bs-accordion-btn-focus-box-shadow: none;
+  --bs-accordion-btn-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232f2118' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  --bs-accordion-btn-active-icon: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%234b2715' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+  box-shadow: var(--shadow-card);
+  border-radius: var(--bs-accordion-border-radius);
+}
+
+/* aturan h3 (P14) memberi margin atas pada heading; di dalam accordion jaraknya harus nol */
+.accordion-header {
+  margin-block: 0;
+}
+
+/* button { color putih; background cokelat } dan button:hover (global) lebih spesifik daripada
+   .accordion-button, sehingga hover membuat teks pertanyaan sulit dibaca. Dikembalikan di sini. */
+.accordion-button:hover {
+  color: var(--color-primary-strong);
+  background-color: var(--color-highlight);
+}
+
+.accordion-button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+/* --- Kotak info di header halaman Produk (.bg-light dan .border bersifat !important,
+   jadi warnanya diubah lewat variabel) --- */
+.info-box {
+  --bs-light-rgb: 255, 255, 255;
+  --bs-border-color: var(--color-border);
+  box-shadow: var(--shadow-card);
+}
+
+.info-box p {
+  margin-top: var(--space-1);
+}

@@ -211,28 +211,43 @@ function buatElemen(tag, teks, kelas) {
 //         elemen; memasukkannya ke halaman dilakukan renderKatalog().
 //         Tombol "Sembunyikan" memakai remove(): kartu hilang dari tampilan saja,
 //         datanya di array hasil fetch TIDAK dihapus.
-// OUTPUT: elemen <article class="product-card"> yang siap di-append ke container
+//         P14: kartu kini memakai Bootstrap. Yang dikembalikan adalah kolom
+//         <article class="col-md-6 col-lg-4"> berisi <div class="card product-card ...">,
+//         karena container #produk-grid memakai class "row g-4".
+// OUTPUT: elemen <article class="col-md-6 col-lg-4"> yang siap di-append ke container
 function buatElemenProduk(produk) {
   const status = statusStok(produk.stok);
   const label = produk.label ?? "Menu"; // ?? : pakai "Menu" jika label kosong
   const deskripsi = produk.deskripsi ?? "Deskripsi belum tersedia.";
   const badgeUnggulan = produk.unggulan ? " \u2605" : ""; // \u2605 = bintang (sama dengan &#9733; di P10)
 
-  const kartu = document.createElement("article");
-  kartu.classList.add("product-card");
+  // P14: kolom grid Bootstrap (pembungkus) -> card -> card-body
+  const kolom = document.createElement("article");
+  kolom.className = "col-md-6 col-lg-4";
 
-  const tombolTanya = buatElemen("a", "Tanya produk", "button");
+  const kartu = document.createElement("div");
+  kartu.className = "card product-card h-100 shadow-sm";
+
+  const badan = document.createElement("div");
+  badan.className = "card-body d-flex flex-column gap-2";
+
+  // P14: tombol Bootstrap (btn btn-primary / btn btn-outline-secondary) + ikon Bootstrap Icons
+  const tombolTanya = buatElemen("a", " Tanya produk", "btn btn-primary");
   tombolTanya.href = "kontak.html";
+  const ikonTanya = document.createElement("i");
+  ikonTanya.className = "bi bi-chat-dots";
+  ikonTanya.setAttribute("aria-hidden", "true");
+  tombolTanya.prepend(ikonTanya);
 
-  const tautanHarga = buatElemen("a", "Lihat tabel harga");
+  const tautanHarga = buatElemen("a", "Lihat tabel harga", "btn btn-outline-secondary");
   tautanHarga.href = "#harga-title";
 
   const tombolSembunyikan = buatElemen("button", "Sembunyikan", "ghost-button");
   tombolSembunyikan.type = "button";
   tombolSembunyikan.setAttribute("aria-label", `Sembunyikan ${produk.nama} dari tampilan`);
   tombolSembunyikan.addEventListener("click", () => {
-    const wadah = kartu.parentElement;
-    kartu.remove(); // hanya menghapus elemen dari DOM, bukan data produk
+    const wadah = kolom.parentElement;
+    kolom.remove(); // hanya menghapus kolom kartu dari DOM, bukan data produk
 
     const statusProduk = document.querySelector("#catalog-status");
     if (statusProduk !== null) {
@@ -244,7 +259,7 @@ function buatElemenProduk(produk) {
   });
 
   const aksi = document.createElement("div");
-  aksi.classList.add("card-actions");
+  aksi.classList.add("card-actions", "mt-auto");
   aksi.append(tombolTanya, tautanHarga, tombolSembunyikan);
 
   // P13: gambar opsional dari field "image" di JSON (lazy loading; width/height mencegah layout melompat)
@@ -256,27 +271,35 @@ function buatElemenProduk(produk) {
     gambar.width = 1376;
     gambar.height = 768;
     gambar.loading = "lazy";
-    kartu.append(gambar);
+    badan.append(gambar);
   }
 
-  kartu.append(
-    buatElemen("span", `${label}${badgeUnggulan}`, "product-badge"),
-    buatElemen("h3", produk.nama),
+  // P14: badge Bootstrap (badge text-bg-warning) dengan warna brand dari class product-badge
+  badan.append(
+    buatElemen("span", `${label}${badgeUnggulan}`, "badge text-bg-warning product-badge align-self-start"),
+    buatElemen("h3", produk.nama, "card-title"),
     buatElemen("p", produk.kategori, "product-category"),
-    buatElemen("p", deskripsi),
-    buatElemen("p", formatRupiah(produk.harga), "price"),
+    buatElemen("p", deskripsi, "card-text"),
+    buatElemen("p", formatRupiah(produk.harga), "price mb-3"),
     buatElemen("p", `${status.teks} (stok: ${produk.stok})`, `stock-status stock-status--${status.kelas}`),
     aksi
   );
 
-  return kartu;
+  kartu.append(badan);
+  kolom.append(kartu);
+
+  return kolom;
 }
 
 // P11: empty state, dibuat saat hasil filter kosong.
 // INPUT : kategori (string)
-// OUTPUT: elemen <p class="empty-state">
+// P14: container katalog kini .row (Bootstrap), jadi empty state dibungkus kolom penuh (col-12).
+// OUTPUT: elemen <div class="col-12"> berisi <p class="empty-state">
 function buatEmptyState(kategori) {
-  return buatElemen("p", `Belum ada produk pada kategori ${kategori}.`, "empty-state");
+  const kolom = document.createElement("div");
+  kolom.className = "col-12";
+  kolom.append(buatElemen("p", `Belum ada produk pada kategori ${kategori}.`, "empty-state"));
+  return kolom;
 }
 
 // P13: data sekarang datang dari file eksternal, jadi teks yang masuk ke innerHTML di-escape dulu.
@@ -291,18 +314,24 @@ function escapeHtml(teks) {
 }
 
 // INPUT : item (object produk "Menu Hari Ini", sudah dinormalisasi oleh catalog-api.js)
+// P14: kartu memakai Bootstrap (kolom col-md-6 col-lg-4 -> card -> card-body) karena container
+//      #produk-dinamis memakai class "row g-4". Class lama (product-card, js-product-card) dipertahankan.
 // OUTPUT: string HTML satu kartu "Menu Hari Ini"
 function buatKartuMenu(item) {
   const status = statusStok(item.stok);
 
   return `
-    <article class="product-card js-product-card">
-      <span class="product-badge">${labelKategori(item.kategori)}</span>
-      <h3>${escapeHtml(item.nama)}</h3>
-      <p class="price">${formatRupiah(item.harga)}</p>
-      <p><span class="${kelasBadgeStok(status)}">${status.teks}</span> (stok: ${item.stok})</p>
-      <div class="card-actions">
-        <a class="button" href="kontak.html">${labelAksi(item.stok)}</a>
+    <article class="col-md-6 col-lg-4">
+      <div class="card product-card js-product-card h-100 shadow-sm">
+        <div class="card-body d-flex flex-column gap-2">
+          <span class="badge text-bg-warning product-badge align-self-start">${labelKategori(item.kategori)}</span>
+          <h3 class="card-title">${escapeHtml(item.nama)}</h3>
+          <p class="price mb-3">${formatRupiah(item.harga)}</p>
+          <p><span class="${kelasBadgeStok(status)}">${status.teks}</span> (stok: ${item.stok})</p>
+          <div class="card-actions mt-auto">
+            <a class="btn btn-primary" href="kontak.html">${labelAksi(item.stok)}</a>
+          </div>
+        </div>
       </div>
     </article>
   `;
