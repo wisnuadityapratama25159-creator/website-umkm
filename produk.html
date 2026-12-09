@@ -4,13 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Produk - Warkop Mas Hamzah</title>
+    <!-- P14: Bootstrap 5.3.8 dipasang SEBELUM CSS/style.css agar identitas visual proyek tetap menang -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="CSS/style.css" />
     <script src="JS/script.js" defer></script>
     <script src="JS/app.js" defer></script>
     <script src="JS/navbar.js" defer></script>
-    <!-- P13: ES Module. Mengambil data/products.json dengan Fetch API lalu memakai function render P11 di app.js.
-         Diletakkan SETELAH app.js agar window.KatalogP11 sudah tersedia. Dipanggil satu kali saja. -->
-    <script type="module" src="JS/catalog-api.js"></script>
   </head>
 
   <body>
@@ -40,26 +46,61 @@
       </nav>
     </header>
 
-    <main id="konten" class="page">
-      <h1>Produk Warkop Mas Hamzah</h1>
+    <main id="konten" class="page container py-5">
+      <section class="row align-items-center g-4 mb-5">
+        <div class="col-md-7">
+          <p class="eyebrow">Produk UMKM</p>
+          <h1>Produk Warkop Mas Hamzah</h1>
+          <p>Pilih menu dan paket kopi sesuai kebutuhan: dinikmati di rumah, menemani kerja di kantor, atau untuk dicoba pertama kali.</p>
+        </div>
+
+        <div class="col-md-5">
+          <div class="info-box p-4 rounded-4 bg-light border">
+            <strong>Jam Buka dan Lokasi</strong>
+            <p class="mb-0"><i class="bi bi-clock" aria-hidden="true"></i> Selasa - Minggu, 18.00 - 23.00</p>
+            <p class="mb-0"><i class="bi bi-geo-alt" aria-hidden="true"></i> Jl. Gatot Subroto, Comal</p>
+          </div>
+        </div>
+      </section>
 
       <section>
         <h2>Pilihan Paket</h2>
 
-        <div class="product-grid">
-          <article class="product-card">
-            <h3>Paket Seduh Rumahan</h3>
-            <p>Pilihan kopi untuk dinikmati di rumah.</p>
+        <div class="row g-4">
+          <article class="col-md-6 col-lg-4">
+            <div class="card product-card h-100 shadow-sm">
+              <div class="card-body d-flex flex-column gap-2">
+                <h3 class="card-title">Paket Seduh Rumahan</h3>
+                <p class="card-text">Pilihan kopi untuk dinikmati di rumah.</p>
+                <div class="card-actions mt-auto">
+                  <a class="btn btn-primary" href="kontak.html"><i class="bi bi-chat-dots" aria-hidden="true"></i> Tanya paket</a>
+                </div>
+              </div>
+            </div>
           </article>
 
-          <article class="product-card">
-            <h3>Paket Kantor Mingguan</h3>
-            <p>Paket kopi untuk menemani aktivitas di kantor.</p>
+          <article class="col-md-6 col-lg-4">
+            <div class="card product-card h-100 shadow-sm">
+              <div class="card-body d-flex flex-column gap-2">
+                <h3 class="card-title">Paket Kantor Mingguan</h3>
+                <p class="card-text">Paket kopi untuk menemani aktivitas di kantor.</p>
+                <div class="card-actions mt-auto">
+                  <a class="btn btn-primary" href="kontak.html"><i class="bi bi-chat-dots" aria-hidden="true"></i> Tanya paket</a>
+                </div>
+              </div>
+            </div>
           </article>
 
-          <article class="product-card">
-            <h3>Paket Tester Pelanggan Baru</h3>
-            <p>Paket untuk mencoba pilihan kopi Warkop Mas Hamzah.</p>
+          <article class="col-md-6 col-lg-4">
+            <div class="card product-card h-100 shadow-sm">
+              <div class="card-body d-flex flex-column gap-2">
+                <h3 class="card-title">Paket Tester Pelanggan Baru</h3>
+                <p class="card-text">Paket untuk mencoba pilihan kopi Warkop Mas Hamzah.</p>
+                <div class="card-actions mt-auto">
+                  <a class="btn btn-primary" href="kontak.html"><i class="bi bi-chat-dots" aria-hidden="true"></i> Tanya paket</a>
+                </div>
+              </div>
+            </div>
           </article>
         </div>
       </section>
@@ -89,10 +130,6 @@
           </div>
         </div>
 
-        <p class="catalog-note">
-          Catatan: data stok hanya contoh (dummy) untuk praktikum, bukan stok sebenarnya.
-        </p>
-
         <!-- P11: tombol filter kategori. Kategori dibaca JS dari atribut data-filter
              (nilainya harus sama persis dengan field "category" di data/products.json).
              Tombol "Camilan" sengaja belum punya produk, dipakai untuk menguji empty state. -->
@@ -109,7 +146,7 @@
 
         <!-- P09/P11/P13: #produk-grid = container kartu produk dan kotak state, diisi oleh JavaScript
              (catalog-api.js mengambil data; renderKatalog di JS/app.js membuat kartu) -->
-        <div class="product-grid" id="produk-grid">
+        <div class="row g-4" id="produk-grid">
           <noscript>Aktifkan JavaScript untuk melihat katalog produk.</noscript>
         </div>
       </section>
@@ -123,8 +160,75 @@
         <!-- P10: diisi oleh renderProduk() di JS/app.js memakai find(). -->
         <p id="produk-unggulan">Produk unggulan akan ditentukan melalui JavaScript.</p>
 
-        <div class="product-grid js-product-grid" id="produk-dinamis">
+        <div class="js-product-grid row g-4" id="produk-dinamis">
           <noscript>Aktifkan JavaScript untuk melihat daftar menu.</noscript>
+        </div>
+      </section>
+
+      <!-- P14: FAQ accordion Bootstrap (data-bs-toggle="collapse"), diletakkan sebelum Daftar Harga. -->
+      <section class="my-5" aria-labelledby="faq-title">
+        <h2 id="faq-title">FAQ Produk</h2>
+
+        <div class="accordion" id="faqProduk">
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button
+                class="accordion-button"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-pesan"
+                aria-expanded="true"
+                aria-controls="faq-pesan"
+              >
+                Bagaimana cara memesan produk?
+              </button>
+            </h3>
+            <div id="faq-pesan" class="accordion-collapse collapse show" data-bs-parent="#faqProduk">
+              <div class="accordion-body">
+                Pesanan dapat dikirim melalui halaman <a href="kontak.html">Kontak</a>. Admin akan mengonfirmasi ketersediaan stok.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button
+                class="accordion-button collapsed"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-jam"
+                aria-expanded="false"
+                aria-controls="faq-jam"
+              >
+                Kapan Warkop Mas Hamzah buka?
+              </button>
+            </h3>
+            <div id="faq-jam" class="accordion-collapse collapse" data-bs-parent="#faqProduk">
+              <div class="accordion-body">
+                Selasa - Minggu, pukul 18.00 - 23.00, di Jl. Gatot Subroto, Comal.
+              </div>
+            </div>
+          </div>
+
+          <div class="accordion-item">
+            <h3 class="accordion-header">
+              <button
+                class="accordion-button collapsed"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#faq-stok"
+                aria-expanded="false"
+                aria-controls="faq-stok"
+              >
+                Apakah stok pada halaman ini asli?
+              </button>
+            </h3>
+            <div id="faq-stok" class="accordion-collapse collapse" data-bs-parent="#faqProduk">
+              <div class="accordion-body">
+                Belum. Data produk dan stok pada halaman ini masih berupa data dummy untuk keperluan praktikum.
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -178,5 +282,15 @@
     <footer class="site-footer">
       <p>&copy; 2026 Warkop Mas Hamzah. Data pada halaman ini bersifat dummy.</p>
     </footer>
+    <!-- P14: bundle Bootstrap (sudah termasuk Popper) untuk komponen data-bs-*.
+         Dipasang sebelum </body>, sesudah script proyek di <head>. -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+      defer
+    ></script>
+
+    <!-- P13: ES Module. Mengambil data/products.json dengan Fetch API lalu memakai function render P11 di app.js.
+         P14: dipasang SETELAH bootstrap.bundle.min.js dan setelah JS/app.js, sehingga window.KatalogP11 sudah tersedia. -->
+    <script type="module" src="JS/catalog-api.js"></script>
   </body>
 </html>
